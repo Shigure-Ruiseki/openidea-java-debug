@@ -1,7 +1,6 @@
 use openidea_plugin::{Error, Invocation, Plugin, register_plugin};
 use serde_json::{Map, Value, json};
 
-const DEFAULT_TASK: &str = "runClient25";
 const DEFAULT_JAVA: &str = "java";
 const DEFAULT_WRAPPER_JAR: &str = "gradle/wrapper/gradle-wrapper.jar";
 const GRADLE_WRAPPER_MAIN: &str = "org.gradle.wrapper.GradleWrapperMain";
@@ -40,7 +39,7 @@ fn prepare_run_config(raw: Option<&str>) -> Result<String, Error> {
         .and_then(Value::as_str)
         .map(str::trim)
         .filter(|value| !value.is_empty())
-        .ok_or_else(|| Error::Invalid("Open a project before launching GTNH".into()))?;
+        .ok_or_else(|| Error::Invalid("Open a project before launching Gradle".into()))?;
 
     let cwd = get_param(params, "workingDirectory")
         .or_else(|| {
@@ -60,7 +59,7 @@ fn prepare_run_config(raw: Option<&str>) -> Result<String, Error> {
 
     let tasks_text = get_param(params, "tasks")
         .or_else(|| get_param(params, "task"))
-        .unwrap_or(DEFAULT_TASK);
+        .ok_or_else(|| Error::Invalid("At least one Gradle task is required".into()))?;
 
     let tasks = split_command_line(tasks_text)?;
 
