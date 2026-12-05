@@ -4,17 +4,10 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="155dc9fa-9e82-429f-8e85-976c218b1c16" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.github/workflows/ci.yml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.github/workflows/release.yml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Cargo.lock" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/Cargo.toml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/plugin.toml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/lib.rs" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/web/run-config.html" afterDir="false" />
+    <list default="true" id="155dc9fa-9e82-429f-8e85-976c218b1c16" name="Changes" comment="openidea-java-debug">
+      <change afterPath="$PROJECT_DIR$/.github/release.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/plugin.toml" beforeDir="false" afterPath="$PROJECT_DIR$/plugin.toml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -28,14 +21,78 @@
   <component name="MacroExpansionManager">
     <option name="directoryName" value="iAY6V7to" />
   </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0" />
+      <entry key="S2" value="1.000000007036475" />
+      <entry key="S5" value="1.000548203830105" />
+      <entry key="S10" value="1.023421093458178" />
+      <entry key="S30" value="1.3473770415613826" />
+      <entry key="S60" value="2.27951888239842" />
+      <entry key="M2" value="5.637581577978385" />
+      <entry key="M5" value="15.596738461260436" />
+      <entry key="M10" value="23.66375832540635" />
+      <entry key="M15" value="27.3822322354734" />
+      <entry key="M30" value="31.783914900038045" />
+      <entry key="H1" value="34.28100948898587" />
+      <entry key="H2" value="35.61153286814157" />
+      <entry key="H4" value="36.29836299669267" />
+      <entry key="D1" value="36.88201833026275" />
+      <entry key="W1" value="36.98311976979036" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="3.878522155611529E-285" />
+      <entry key="S2" value="7.891627347948148E-72" />
+      <entry key="S5" value="3.621317702547333E-29" />
+      <entry key="S10" value="6.0177385308331E-15" />
+      <entry key="S30" value="1.8189095559934126E-5" />
+      <entry key="S60" value="0.004264867589965028" />
+      <entry key="M2" value="0.0653059537099415" />
+      <entry key="M5" value="0.33572301172996194" />
+      <entry key="M10" value="0.5794160955047434" />
+      <entry key="M15" value="0.6950142410207256" />
+      <entry key="M30" value="0.833675141179539" />
+      <entry key="H1" value="0.9130581258493571" />
+      <entry key="H2" value="0.9555407504912375" />
+      <entry key="H4" value="0.9775176471508007" />
+      <entry key="D1" value="0.9962173499907633" />
+      <entry key="W1" value="0.9994587433433478" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.9395227492140118" />
+      <entry key="MS500" value="0.9876008614453725" />
+      <entry key="S2" value="0.9968857040668103" />
+      <entry key="S5" value="0.9992953458938265" />
+      <entry key="S10" value="1.022669593093998" />
+      <entry key="S30" value="1.3466579973815558" />
+      <entry key="S60" value="2.283020888942117" />
+      <entry key="M2" value="5.701380756343539" />
+      <entry key="M5" value="15.930027965611552" />
+      <entry key="M10" value="24.2411415449497" />
+      <entry key="M15" value="28.075633593449968" />
+      <entry key="M30" value="32.61662917998638" />
+      <entry key="H1" value="35.19354299771185" />
+      <entry key="H2" value="36.5667994884041" />
+      <entry key="H4" value="37.27574052117257" />
+      <entry key="D1" value="37.878211892889546" />
+      <entry key="W1" value="37.98257510420232" />
+    </decayedShown>
+  </component>
   <component name="ProjectLevelVcsManager">
     <ConfirmationsSetting value="2" id="Add" />
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
     "git-widget-placeholder": "master",
+    "node.js.detected.package.eslint": "true",
     "node.js.detected.package.jshint": "true",
-    "node.js.selected.package.jshint": ""
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "org.rust.cargo.project.model.PROJECT_DISCOVERY": "true"
   },
   "keyToStringList": {
     "com.intellij.ide.scratch.ScratchImplUtil$2/New Scratch File": [
@@ -48,7 +105,14 @@
       <recent name="C:\Users\Ruiseki\RustroverProjects\OpenIDEA-Java-Debug" />
     </key>
   </component>
+  <component name="RustProjectSettings">
+    <option name="toolchainHomeDirectory" value="$USER_HOME$/.cargo/bin" />
+  </component>
   <component name="TaskManager">
     <servers />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="openidea-java-debug" />
+    <option name="LAST_COMMIT_MESSAGE" value="openidea-java-debug" />
   </component>
 </project>

@@ -1,0 +1,89 @@
+
+name: Release Plugin
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and Publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip2
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install OpenIDEA Plugin CLI
+        run: |
+          cargo install --locked \
+            --git https://github.com/l0ng-ai/openidea \
+            --tag v0.1.58-nightly.20261204 \
+            ide-host \
+            --bin openidea-plugin
+
+      - name: Build plugin
+        run: openidea-plugin build
+
+      - name: Pack signed plugin
+        shell: bash
+        env:
+          PLUGIN_SIGNING_KEY: ${{ secrets.PLUGIN_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$PLUGIN_SIGNING_KEY" ]; then
+            echo "::error::PLUGIN_SIGNING_KEY secret is missing"
+            exit 1
+          fi
+
+          id=$(sed -nE 's/^id[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' plugin.toml | head -n1)
+          version=$(sed -nE 's/^version[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' plugin.toml | head -n1)
+
+          if [ -z "$id" ] || [ -z "$version" ]; then
+            echo "::error::Could not read plugin id/version from plugin.toml"
+            exit 1
+          fi
+
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Git tag must match plugin version: expected v$version"
+            exit 1
+          fi
+
+          key="$RUNNER_TEMP/ruiseki.key"
+          output="dist/$id-$version.oiplugin"
+
+          mkdir -p dist
+          (umask 077 && printf '%s' "$PLUGIN_SIGNING_KEY" > "$key")
+
+          trap 'rm -f "$key"' EXIT
+
+          openidea-plugin pack . \
+            --key "$key" \
+            --publisher ruiseki \
+            --out "$output"
+
+          openidea-plugin check "$output"
+
+          echo "PACKAGE=$output" >> "$GITHUB_ENV"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: OpenIDEA Java Debug ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            ${{ env.PACKAGE }}
