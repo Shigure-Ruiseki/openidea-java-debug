@@ -4,10 +4,10 @@ A Run Configuration plugin for OpenIDEA API 1.21, targeting Nightly `0.1.58-nigh
 
 ## Features
 
-- Adds **GTNH Client / Server** configurations to Run/Debug Configurations.
+- Adds **Client / Server** configurations to Run/Debug Configurations.
 - Defaults to `runClient25`, includes a `runServer25` preset, and supports custom Gradle tasks.
 - **Run:** Executes Gradle normally.
-- **Debug:** Automatically adds `--debug-jvm` if it is not already present and returns `javaDebug` configuration data so OpenIDEA can attach its Java debugger to the Minecraft JVM.
+- **Debug:** Automatically adds `--debug-jvm` if it is not already present and returns `javaDebug` configuration data so OpenIDEA can attach its Java debugger to the JVM.
 - Adds `--hotswap` to Gradle arguments by default.
 - Does not implement a debugger, open debugging sockets, or manage JDWP connections. These responsibilities are handled by OpenIDEA API 1.21.
 
