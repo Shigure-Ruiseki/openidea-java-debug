@@ -7,9 +7,9 @@ const DEFAULT_WRAPPER_JAR: &str = "gradle/wrapper/gradle-wrapper.jar";
 const GRADLE_WRAPPER_MAIN: &str = "org.gradle.wrapper.GradleWrapperMain";
 
 #[derive(Default)]
-struct GtnhDebug;
+struct JavaDebug;
 
-impl Plugin for GtnhDebug {
+impl Plugin for JavaDebug {
     fn run_command(
         &mut self,
         id: &str,
@@ -23,7 +23,7 @@ impl Plugin for GtnhDebug {
     }
 }
 
-register_plugin!(GtnhDebug);
+register_plugin!(JavaDebug);
 
 fn prepare_run_config(raw: Option<&str>) -> Result<String, Error> {
     let raw = raw
