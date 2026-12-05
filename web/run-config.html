@@ -1,0 +1,372 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GTNH Debug Run Configuration</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--openidea-fg, var(--vscode-foreground, #d6d6d6));
+      background: transparent;
+      --muted: var(--openidea-muted, var(--vscode-descriptionForeground, #929292));
+      --border: var(--openidea-border, var(--vscode-panel-border, #484848));
+      --input: var(--openidea-input, var(--vscode-input-background, #252525));
+      --accent: var(--openidea-accent, var(--vscode-focusBorder, #4d9de0));
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 14px 16px 18px;
+      font-size: 13px;
+    }
+
+    .section {
+      margin-bottom: 17px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      margin: 0 0 11px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(120px, .42fr);
+      gap: 11px 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .wide { grid-column: 1 / -1; }
+
+    label { font-weight: 600; }
+
+    .hint {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 32px;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--input);
+      color: inherit;
+      outline: none;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 68px;
+      resize: vertical;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 12px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .check {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+    }
+
+    .check input {
+      width: 15px;
+      min-height: 15px;
+      margin: 0;
+    }
+
+    .note {
+      margin-top: 10px;
+      border-left: 3px solid var(--accent);
+      padding: 7px 10px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    #status {
+      min-height: 16px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    #status.error {
+      color: var(--vscode-errorForeground, #f48771);
+    }
+
+    @media (max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+      .wide { grid-column: auto; }
+    }
+  </style>
+</head>
+<body>
+<section class="section">
+  <h3 class="section-title">Launch target</h3>
+  <div class="grid">
+    <div class="field">
+      <label for="preset">Preset</label>
+      <select id="preset">
+        <option value="runClient25">Minecraft Client</option>
+        <option value="runServer25">Minecraft Server</option>
+        <option value="custom">Custom Gradle tasks</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="javaExecutable">Java executable</label>
+      <input id="javaExecutable" value="java" spellcheck="false">
+      <div class="hint">Example: java, java.exe, C:/Java/jdk-21/bin/java.exe</div>
+    </div>
+
+    <div class="field wide">
+      <label for="tasks">Gradle tasks</label>
+      <input id="tasks" value="runClient25" spellcheck="false">
+      <div class="hint">Multiple tasks are supported. Example: clean build runClient25</div>
+    </div>
+
+    <div class="field wide">
+      <label for="wrapperJar">Gradle Wrapper JAR</label>
+      <input id="wrapperJar" value="gradle/wrapper/gradle-wrapper.jar" spellcheck="false">
+      <div class="hint">Project-relative path. Parent-directory traversal is not allowed.</div>
+    </div>
+
+    <div class="field wide">
+      <label for="workingDirectory">Working directory</label>
+      <input id="workingDirectory" placeholder="Default: project directory" spellcheck="false">
+      <div class="hint">Leave empty to use the project's current working directory.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h3 class="section-title">Gradle options</h3>
+  <div class="grid">
+    <div class="field wide">
+      <label for="gradleJvmArgs">Gradle JVM arguments</label>
+      <textarea id="gradleJvmArgs" spellcheck="false"
+                placeholder='-Xms512m -Xmx4g -Dfile.encoding=UTF-8'></textarea>
+      <div class="hint">Arguments for the Java process that runs Gradle Wrapper.</div>
+    </div>
+
+    <div class="field wide">
+      <label for="gradleArgs">Gradle arguments</label>
+      <textarea id="gradleArgs" spellcheck="false"
+                placeholder="--stacktrace --info"></textarea>
+      <div class="hint">Examples: --stacktrace, --info, --offline, -Dproperty=value. Quotes are supported.</div>
+    </div>
+
+    <div class="field wide">
+      <label class="check" for="hotSwap">
+        <input id="hotSwap" type="checkbox" checked>
+        Enable HotSwapAgent (--hotswap)
+      </label>
+      <div class="hint">Adds --hotswap to the Gradle task arguments.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h3 class="section-title">Environment variables</h3>
+  <div class="field">
+    <label for="environmentVariables">Variables</label>
+    <textarea id="environmentVariables" spellcheck="false"
+              placeholder="JAVA_HOME=C:/Java/jdk-21&#10;MY_VARIABLE=value"></textarea>
+    <div class="hint">
+      One KEY=VALUE per line. Lines beginning with # are ignored.
+      Values may contain '='. These are passed as the launch environment.
+    </div>
+  </div>
+</section>
+
+<div class="note">
+  <strong>Run / Debug:</strong>
+  The launch mode is provided by OpenIDEA. Debug mode adds
+  <code>--debug-jvm</code> to Gradle. Run mode does not add it.
+  OpenIDEA may also inject JDWP through <code>JAVA_TOOL_OPTIONS</code>;
+  in that case the actual Minecraft debug port can be dynamically allocated.
+</div>
+
+<div id="status" role="status" aria-live="polite">Waiting for OpenIDEA…</div>
+
+<script>
+  (() => {
+    const api = window.openidea && window.openidea.runConfig;
+    const $ = (id) => document.getElementById(id);
+
+    const fields = [
+      "tasks",
+      "javaExecutable",
+      "wrapperJar",
+      "workingDirectory",
+      "gradleJvmArgs",
+      "gradleArgs",
+      "environmentVariables",
+      "hotSwap"
+    ];
+
+    let timer = 0;
+    let queue = Promise.resolve();
+    let loading = false;
+
+    function status(message, error = false) {
+      const el = $("status");
+      el.textContent = message;
+      el.classList.toggle("error", error);
+    }
+
+    function choosePreset() {
+      const tasks = $("tasks").value.trim();
+      const preset = $("preset");
+
+      preset.value =
+              tasks === "runClient25" || tasks === "runServer25"
+                      ? tasks
+                      : "custom";
+    }
+
+    function load(snapshot) {
+      loading = true;
+
+      const p = snapshot.params || {};
+
+      $("tasks").value = p.tasks || p.task || "runClient25";
+      $("javaExecutable").value = p.javaExecutable || "java";
+      $("wrapperJar").value =
+              p.wrapperJar || "gradle/wrapper/gradle-wrapper.jar";
+
+      $("workingDirectory").value =
+              p.workingDirectory || "";
+
+      $("gradleJvmArgs").value =
+              p.gradleJvmArgs || "";
+
+      $("gradleArgs").value =
+              p.gradleArgs === undefined ? "" : p.gradleArgs;
+
+      $("environmentVariables").value =
+              p.environmentVariables || "";
+
+      $("hotSwap").checked =
+              p.hotSwap === undefined ? true : p.hotSwap === true;
+
+      choosePreset();
+      loading = false;
+    }
+
+    function save() {
+      if (!api || loading) return;
+
+      clearTimeout(timer);
+
+      timer = setTimeout(() => {
+        queue = queue.then(async () => {
+          const tasks = $("tasks").value.trim();
+          const javaExecutable = $("javaExecutable").value.trim();
+          const wrapperJar = $("wrapperJar").value.trim();
+
+          const errors = {};
+
+          if (!tasks) errors.tasks = "At least one Gradle task is required";
+          if (!javaExecutable) errors.javaExecutable = "Java executable is required";
+          if (!wrapperJar) errors.wrapperJar = "Wrapper JAR path is required";
+
+          await api.setErrors(
+                  Object.keys(errors).length ? errors : null
+          );
+
+          if (Object.keys(errors).length) {
+            status(Object.values(errors)[0], true);
+            return;
+          }
+
+          const current = await api.get();
+
+          const params = {
+            ...(current.params || {}),
+            tasks,
+            javaExecutable,
+            wrapperJar,
+            workingDirectory: $("workingDirectory").value.trim(),
+            gradleJvmArgs: $("gradleJvmArgs").value,
+            gradleArgs: $("gradleArgs").value,
+            environmentVariables: $("environmentVariables").value,
+            hotSwap: $("hotSwap").checked
+          };
+
+          await api.patch({
+            command: javaExecutable,
+            cwd: params.workingDirectory || current.cwd || current.projectRoot,
+            params
+          });
+
+          status("Configuration saved");
+        }).catch((error) => {
+          status(
+                  error && error.message ? error.message : String(error),
+                  true
+          );
+        });
+      }, 180);
+    }
+
+    $("preset").addEventListener("change", () => {
+      const value = $("preset").value;
+
+      if (value !== "custom") {
+        $("tasks").value = value;
+      }
+
+      save();
+    });
+
+    for (const id of fields) {
+      $(id).addEventListener("input", () => {
+        choosePreset();
+        save();
+      });
+
+      if (id === "hotSwap") {
+        $(id).addEventListener("change", save);
+      }
+    }
+
+    if (!api) {
+      status("Preview only — open this page from a GTNH Run Configuration to edit settings.");
+      return;
+    }
+
+    api.get().then((snapshot) => {
+      load(snapshot);
+      status("Ready");
+    }).catch((error) => {
+      status(error.message || String(error), true);
+    });
+
+    api.onChange((snapshot) => load(snapshot));
+  })();
+</script>
+</body>
+</html>

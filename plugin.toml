@@ -1,0 +1,40 @@
+id = "ruiseki.gtnh-debug"
+name = "GTNH Debug"
+version = "0.1.0"
+description = "Run and debug GTNH Gradle client/server tasks with automatic JDWP attachment."
+authors = ["Ruiseki"]
+license = "MIT"
+categories = ["tools", "frameworks"]
+engines.openidea = "^1.21"
+wasm = "dist/plugin.wasm"
+activation = ["on-command:*"]
+
+[capabilities]
+required = ["process:java"]
+
+[capabilities.reasons]
+"process:java" = "Starts the project's Gradle Wrapper through the Java launcher. In Debug mode it adds --debug-jvm so OpenIDEA can attach to the forked Minecraft JVM."
+
+[[contributes.commands]]
+id = "prepare"
+title = "GTNH Debug: Prepare Run Configuration"
+category = "GTNH Debug"
+
+[[contributes.runConfigTypes]]
+id = "gtnh-gradle"
+label = "GTNH Client / Server"
+description = "Run GTNH Gradle tasks and automatically attach the Java debugger in Debug mode."
+group = "Minecraft / GTNH"
+icon = "play"
+web = "web/run-config.html"
+layout = "embedded"
+height = 300
+command = "java"
+args = []
+prepareCommand = "prepare"
+
+[contributes.runConfigTypes.defaults]
+task = "runClient25"
+gradleArgs = "--hotswap"
+wrapperJar = "gradle/wrapper/gradle-wrapper.jar"
+debugPort = "5005"
