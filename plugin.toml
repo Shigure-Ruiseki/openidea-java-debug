@@ -38,4 +38,4 @@ tasks = ""
 javaExecutable = "java"
 gradleArgs = "--hotswap"
 wrapperJar = "gradle/wrapper/gradle-wrapper.jar"
-hotSwap = true
+hotSwap = "true"
