@@ -81,12 +81,6 @@ fn prepare_run_config(raw: Option<&str>) -> Result<String, Error> {
 
     let mut gradle_args = split_command_line(get_param(params, "gradleArgs").unwrap_or(""))?;
 
-    let hot_swap = get_bool_param(params, "hotSwap", true);
-
-    if hot_swap {
-        push_unique(&mut gradle_args, "--hotswap");
-    }
-
     let is_debug = get_mode(&snapshot, params) == "debug"
         || snapshot
             .get("debugAdapter")
@@ -149,13 +143,6 @@ fn get_param<'a>(params: Option<&'a Map<String, Value>>, key: &str) -> Option<&'
         .and_then(Value::as_str)
         .map(str::trim)
         .filter(|value| !value.is_empty())
-}
-
-fn get_bool_param(params: Option<&Map<String, Value>>, key: &str, default: bool) -> bool {
-    params
-        .and_then(|map| map.get(key))
-        .and_then(Value::as_bool)
-        .unwrap_or(default)
 }
 
 fn push_unique(args: &mut Vec<String>, value: &str) {

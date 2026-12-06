@@ -36,6 +36,5 @@ prepareCommand = "prepare"
 [contributes.runConfigTypes.defaults]
 tasks = ""
 javaExecutable = "java"
-gradleArgs = "--hotswap"
+gradleArgs = ""
 wrapperJar = "gradle/wrapper/gradle-wrapper.jar"
-hotSwap = "true"

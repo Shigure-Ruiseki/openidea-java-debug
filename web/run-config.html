@@ -1,4 +1,3 @@
-html
 <!doctype html>
 <html lang="en">
   <head>
@@ -169,14 +168,6 @@ html
             placeholder="--stacktrace --info"></textarea>
           <div class="hint">Examples: --stacktrace, --info, --offline, -Dproperty=value. Quotes are supported.</div>
         </div>
-
-        <div class="field wide">
-          <label class="check" for="hotSwap">
-            <input id="hotSwap" type="checkbox" checked>
-            Enable HotSwapAgent (--hotswap)
-          </label>
-          <div class="hint">Adds --hotswap to the Gradle task arguments.</div>
-        </div>
       </div>
     </section>
 
@@ -215,8 +206,7 @@ html
           "workingDirectory",
           "gradleJvmArgs",
           "gradleArgs",
-          "environmentVariables",
-          "hotSwap"
+          "environmentVariables"
         ];
 
         let timer = 0;
@@ -241,11 +231,9 @@ html
 
           $("workingDirectory").value = p.workingDirectory || "";
           $("gradleJvmArgs").value = p.gradleJvmArgs || "";
-          $("gradleArgs").value =
-            p.gradleArgs === undefined ? "" : p.gradleArgs;
-          $("environmentVariables").value = p.environmentVariables || "";
-          $("hotSwap").checked =
-            p.hotSwap === undefined ? true : p.hotSwap === true;
+          $("gradleArgs").value = p.gradleArgs || "";
+          $("environmentVariables").value =
+            p.environmentVariables || "";
 
           loading = false;
         }
@@ -260,21 +248,14 @@ html
               const tasks = $("tasks").value.trim();
               const javaExecutable = $("javaExecutable").value.trim();
               const wrapperJar = $("wrapperJar").value.trim();
+              const workingDirectory =
+                $("workingDirectory").value.trim();
 
               const errors = {};
 
               if (!tasks) errors.tasks = "At least one Gradle task is required";
               if (!javaExecutable) errors.javaExecutable = "Java executable is required";
               if (!wrapperJar) errors.wrapperJar = "Wrapper JAR path is required";
-
-              await api.setErrors(
-                Object.keys(errors).length ? errors : null
-              );
-
-              if (Object.keys(errors).length) {
-                status(Object.values(errors)[0], true);
-                return;
-              }
 
               const current = await api.get();
 
@@ -283,20 +264,28 @@ html
                 tasks,
                 javaExecutable,
                 wrapperJar,
-                workingDirectory: $("workingDirectory").value.trim(),
+                workingDirectory,
                 gradleJvmArgs: $("gradleJvmArgs").value,
                 gradleArgs: $("gradleArgs").value,
-                environmentVariables: $("environmentVariables").value,
-                hotSwap: $("hotSwap").checked
+                environmentVariables: $("environmentVariables").value
               };
 
-              await api.patch({
-                command: javaExecutable,
-                cwd: params.workingDirectory || current.cwd || current.projectRoot,
-                params
-              });
+              const patch = {
+                params,
+                cwd: workingDirectory ||
+                  current.cwd ||
+                  current.projectRoot
+              };
 
-              status("Configuration saved");
+              if (javaExecutable) {
+                patch.command = javaExecutable;
+              }
+
+              // Save the draft even when validation errors exist.
+              await api.patch(patch);
+              await api.setErrors(errors);
+
+              status("Configuration updated");
             }).catch((error) => {
               status(
                 error && error.message ? error.message : String(error),
@@ -307,15 +296,16 @@ html
         }
 
         for (const id of fields) {
-          $(id).addEventListener("input", save);
+          const element = $(id);
 
-          if (id === "hotSwap") {
-            $(id).addEventListener("change", save);
-          }
+          element.addEventListener("input", save);
+          element.addEventListener("change", save);
         }
 
         if (!api) {
-          status("Preview only — open this page from a Java / Gradle Run Configuration to edit settings.");
+          status(
+            "Preview only — open this page from a Java / Gradle Run Configuration."
+          );
           return;
         }
 
