@@ -187,9 +187,10 @@
     <div class="note">
       <strong>Run / Debug:</strong>
       The launch mode is provided by OpenIDEA. Debug mode adds
-      <code>--debug-jvm</code> to Gradle. Run mode does not add it.
-      OpenIDEA may also inject JDWP through <code>JAVA_TOOL_OPTIONS</code>;
-      in that case the actual debug port can be dynamically allocated.
+      <code>--debug-jvm</code> and supplies an API 1.21 Java attach target.
+      OpenIDEA attaches to the actual loopback port reported by the forked JVM,
+      so task-specific Gradle debug ports do not need to be hardcoded here.
+      Run mode clears the Java attach target.
     </div>
 
     <div id="status" role="status" aria-live="polite">Waiting for OpenIDEA…</div>

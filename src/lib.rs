@@ -81,21 +81,9 @@ fn prepare_run_config(raw: Option<&str>) -> Result<String, Error> {
 
     let mut gradle_args = split_command_line(get_param(params, "gradleArgs").unwrap_or(""))?;
 
-    let is_debug = get_mode(&snapshot, params) == "debug"
-        || snapshot
-            .get("debugAdapter")
-            .and_then(Value::as_str)
-            .is_some_and(|adapter| adapter == "java-debug")
-        || snapshot
-            .get("env")
-            .and_then(Value::as_object)
-            .and_then(|env| env.get("JAVA_TOOL_OPTIONS"))
-            .and_then(Value::as_str)
-            .is_some_and(|options| options.contains("-agentlib:jdwp"))
-        || snapshot
-            .get("args")
-            .and_then(Value::as_array)
-            .is_some_and(|args| args.iter().any(|arg| arg.as_str() == Some("--debug-jvm")));
+    // The launch mode is authoritative. Existing environment variables or saved
+    // arguments must never turn an ordinary Run into a debugger attachment.
+    let is_debug = get_mode(&snapshot, params) == "debug";
 
     if is_debug {
         push_unique(&mut gradle_args, "--debug-jvm");
@@ -110,13 +98,32 @@ fn prepare_run_config(raw: Option<&str>) -> Result<String, Error> {
     args.extend(tasks);
     args.extend(gradle_args);
 
-    let env = parse_env_vars(get_param(params, "environmentVariables").unwrap_or(""))?;
+    // Preserve the environment already present on the Run Configuration (including
+    // values supplied by OpenIDEA), then let the plugin UI override/add its entries.
+    let mut env = snapshot
+        .get("env")
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    env.extend(parse_env_vars(get_param(params, "environmentVariables").unwrap_or(""))?);
+
+    // API 1.21 treats `javaDebug` as an instruction for the host to attach to a
+    // loopback JDWP listener. Omitting `port` enables its listener-output flow:
+    // OpenIDEA extracts the actual port from the forked JVM's JDWP banner, so
+    // custom Gradle JavaExec debugOptions ports work without guessing 5005.
+    // Explicit null clears stale metadata for ordinary Run launches.
+    let java_debug = if is_debug {
+        json!({ "host": "127.0.0.1" })
+    } else {
+        Value::Null
+    };
 
     let patch = json!({
         "command": java,
         "args": args,
         "cwd": cwd,
         "env": env,
+        "javaDebug": java_debug,
     });
 
     serde_json::to_string(&patch).map_err(|error| {
@@ -317,5 +324,69 @@ mod tests {
         push_unique(&mut args, "--hotswap");
 
         assert_eq!(args.iter().filter(|arg| *arg == "--hotswap").count(), 1);
+    }
+
+    /// Exercise the same public SDK callback OpenIDEA invokes for `prepare`.
+    fn prepare_through_sdk(mode: &str) -> Value {
+        use openidea_plugin::mock::MockHost;
+
+        let host = MockHost::install();
+        let mut plugin = JavaDebug;
+        let snapshot = json!({
+            "projectRoot": "/workspace/project",
+            "cwd": "/workspace/project",
+            "mode": mode,
+            "params": {
+                "tasks": "runClient25",
+                "gradleArgs": "--hotswap"
+            }
+        });
+        let raw = snapshot.to_string();
+        let output = plugin
+            .run_command("prepare", &host.invocation(), Some(&raw))
+            .unwrap()
+            .expect("prepare must return a launch patch");
+
+        serde_json::from_str(&output).expect("prepare must return valid JSON")
+    }
+
+    #[test]
+    fn sdk_debug_preparation_returns_dynamic_java_debug_target() {
+        let patch = prepare_through_sdk("debug");
+        let args = patch["args"].as_array().expect("args must be an array");
+
+        assert!(args.iter().any(|arg| arg == "--debug-jvm"));
+        assert!(args.iter().any(|arg| arg == "--hotswap"));
+        assert_eq!(patch["javaDebug"], json!({ "host": "127.0.0.1" }));
+        assert!(patch["javaDebug"].get("port").is_none());
+    }
+
+    #[test]
+    fn sdk_run_preparation_clears_java_debug_target() {
+        let patch = prepare_through_sdk("run");
+        let args = patch["args"].as_array().expect("args must be an array");
+
+        assert!(!args.iter().any(|arg| arg == "--debug-jvm"));
+        assert!(patch["javaDebug"].is_null());
+    }
+
+    #[test]
+    fn run_mode_does_not_become_debug_from_inherited_jdwp_options() {
+        let snapshot = json!({
+            "projectRoot": "/workspace/project",
+            "mode": "run",
+            "env": {
+                "JAVA_TOOL_OPTIONS": "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+            },
+            "params": { "tasks": "runClient25" }
+        });
+        let patch: Value =
+            serde_json::from_str(&prepare_run_config(Some(&snapshot.to_string())).unwrap()).unwrap();
+
+        assert!(patch["javaDebug"].is_null());
+        assert_eq!(
+            patch["env"]["JAVA_TOOL_OPTIONS"],
+            snapshot["env"]["JAVA_TOOL_OPTIONS"]
+        );
     }
 }
