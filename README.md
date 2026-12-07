@@ -34,7 +34,7 @@ The plugin contributes a single **Java / Gradle** configuration. It does not cur
 - **Gradle arguments:** Optional arguments passed to Gradle after the task names. Quoted argument groups are supported. In Debug mode, the plugin adds `--debug-jvm` unless it is already present.
 - **Environment variables:** Optional `KEY=VALUE` entries, one per line. Lines beginning with `#` are ignored. Values may contain `=` and their leading/trailing whitespace is preserved. These entries override matching variables inherited from the Run Configuration.
 
-The plugin does not inject `--enable-native-access=ALL-UNNAMED` automatically because that launcher option is not recognized by older Java runtimes. If your Gradle/JDK combination requires it, add it explicitly under **Gradle JVM arguments** and use a JDK that supports the option (JDK 21 or newer).
+The plugin does not inject `--enable-native-access=ALL-UNNAMED` automatically because that launcher option is not recognized by older Java runtimes. If your Gradle/JDK combination requires it, add it explicitly under **Gradle JVM arguments** and verify that the selected Java launcher supports the option.
 
 ## Building
 
