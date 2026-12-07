@@ -1,6 +1,6 @@
 # OpenIDEA Java Debug
 
-A Run Configuration plugin for OpenIDEA API 1.21, targeting Nightly `0.1.58-nightly.20261204`.
+A Run Configuration plugin for OpenIDEA API 1.21, targeting `0.1.58`.
 
 ## Features
 
@@ -40,7 +40,7 @@ rustup target add wasm32-wasip2
 Install the OpenIDEA plugin CLI:
 
 ```powershell
-cargo install --locked --git https://github.com/l0ng-ai/openidea --tag v0.1.58-nightly.20261204 ide-host --bin openidea-plugin
+cargo install --locked --git https://github.com/l0ng-ai/openidea --tag v0.1.58 ide-host --bin openidea-plugin
 ```
 
 Build the plugin from the project root:
