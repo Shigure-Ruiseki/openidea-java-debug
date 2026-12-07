@@ -1,27 +1,40 @@
 # OpenIDEA Java Debug
 
-A Run Configuration plugin for OpenIDEA API 1.21, targeting `0.1.58`.
+A Run Configuration plugin for OpenIDEA API 1.21 (targeting OpenIDEA 0.1.58).
 
 ## Features
 
-- Adds **Client / Server** configurations to Run/Debug Configurations.
-- Defaults to `runClient25`, includes a `runServer25` preset, and supports custom Gradle tasks.
-- **Run:** Executes Gradle normally.
-- **Debug:** Automatically adds `--debug-jvm` if it is not already present and returns the API 1.21 `javaDebug` loopback target. OpenIDEA attaches to the actual JDWP port reported by the forked JVM, including task-specific Gradle debug ports.
-- Adds `--hotswap` to Gradle arguments by default.
-- Does not implement a debugger, open debugging sockets, or manage JDWP connections. These responsibilities are handled by OpenIDEA API 1.21.
+- Contributes one **Java / Gradle** Run Configuration type for custom Gradle tasks.
+- **Run:** Executes the configured Gradle Wrapper command normally.
+- **Debug:** Adds `--debug-jvm` if it is not already present and supplies the API 1.21 `javaDebug` loopback target. OpenIDEA attaches to the actual JDWP port reported by the forked JVM; the plugin does not assume a fixed port.
+- Passes configured environment variables to the launched Java process.
+- Does not implement a debugger, open debugging sockets, or manage JDWP connections. Those responsibilities are handled by OpenIDEA API 1.21.
 
 ## Gradle Execution
 
 The plugin launches the Gradle Wrapper directly through Java:
 
 ```text
-java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain runClient25 --hotswap --debug-jvm
+java -classpath gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain <tasks> <gradle-arguments>
 ```
 
-This avoids invoking `cmd.exe` or `gradlew.bat`. The plugin only requires the `process:java` permission.
+This avoids invoking `cmd.exe` or `gradlew.bat`. The plugin requires the `process:java` permission.
 
 The project must contain `gradle/wrapper/gradle-wrapper.jar` and `gradle/wrapper/gradle-wrapper.properties`, following the standard Gradle Wrapper layout.
+
+## Configuration
+
+The plugin contributes a single **Java / Gradle** configuration. It does not currently provide Minecraft Client/Server presets or a built-in default task.
+
+- **Gradle tasks:** Required. One or more task names, for example `runClient25`, `:module:runClient25`, or `build test`. Enter task names only; put switches in Gradle arguments.
+- **Java executable:** Defaults to `java`. May be an executable name or an absolute path.
+- **Gradle Wrapper JAR:** Project-relative path; defaults to `gradle/wrapper/gradle-wrapper.jar`. Absolute paths and `..` path segments are rejected.
+- **Working directory:** Optional. Defaults to the project root.
+- **Gradle JVM arguments:** Optional arguments passed to the Java process that runs Gradle Wrapper. Use this for JVM options such as `-Xmx4g` or `-Dfile.encoding=UTF-8`.
+- **Gradle arguments:** Optional arguments passed to Gradle after the task names. Quoted argument groups are supported. In Debug mode, the plugin adds `--debug-jvm` unless it is already present.
+- **Environment variables:** Optional `KEY=VALUE` entries, one per line. Lines beginning with `#` are ignored. Values may contain `=` and their leading/trailing whitespace is preserved. These entries override matching variables inherited from the Run Configuration.
+
+The plugin does not inject `--enable-native-access=ALL-UNNAMED` automatically because that launcher option is not recognized by older Java runtimes. If your Gradle/JDK combination requires it, add it explicitly under **Gradle JVM arguments** and verify that the selected Java launcher supports the option.
 
 ## Building
 
@@ -57,16 +70,7 @@ dist/plugin.wasm
 
 After building, install or link the plugin using the plugin installation workflow supported by your OpenIDEA version. Reload plugins or restart OpenIDEA, then enable **OpenIDEA Java Debug**.
 
-Open **Run → Edit Configurations…**, add a **GTNH Client / Server** configuration, configure the task and arguments, and launch it using the IDE's standard Run or Debug action.
-
-## Configuration Options
-
-- **Target preset:** Minecraft Client (`runClient25`), Minecraft Server (`runServer25`), or Custom.
-- **Gradle task:** The Gradle task to execute, such as `runClient25` or `:module:runClient25`.
-- **Additional Gradle arguments:** Defaults to `--hotswap`. Supports argument groups enclosed in quotes.
-- **JDWP port:** Defaults to `5005`, the default port used by Gradle's `--debug-jvm`.
-- **Gradle Wrapper JAR:** Path relative to the Working directory. Defaults to `gradle/wrapper/gradle-wrapper.jar`.
-- **Working directory:** Uses OpenIDEA's standard Working directory field. Defaults to the project root.
+Open **Run → Edit Configurations…**, add a **Java / Gradle** configuration, enter the Gradle task(s), and launch it using the IDE's standard Run or Debug action.
 
 ## Permissions
 
@@ -78,5 +82,5 @@ Only grant this permission to projects you trust.
 
 - This repository contains the plugin source project. `dist/plugin.wasm` is generated by `openidea-plugin build`; no prebuilt `.oiplugin` package is included.
 - Assumes the project follows the standard Gradle Wrapper directory layout.
-- Debug attachment depends on the forked JVM emitting a JDWP listening message that OpenIDEA can parse. Gradle `--debug-jvm` defaults to `5005`; task-specific ports are detected from that message.
-- The plugin provides dedicated GTNH configurations. It does not add Java debugging support to OpenIDEA's built-in Gradle run configurations.
+- Debug attachment depends on the forked JVM emitting a JDWP listening message that OpenIDEA can parse.
+- The plugin contributes a generic Java / Gradle configuration; it does not add Java debugging support to OpenIDEA's built-in Gradle run configurations.

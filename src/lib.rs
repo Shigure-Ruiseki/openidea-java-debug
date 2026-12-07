@@ -75,9 +75,7 @@ fn prepare_run_config(raw: Option<&str>) -> Result<String, Error> {
         ));
     }
 
-    let mut jvm_args = split_command_line(get_param(params, "gradleJvmArgs").unwrap_or(""))?;
-
-    push_unique(&mut jvm_args, "--enable-native-access=ALL-UNNAMED");
+    let jvm_args = split_command_line(get_param(params, "gradleJvmArgs").unwrap_or(""))?;
 
     let mut gradle_args = split_command_line(get_param(params, "gradleArgs").unwrap_or(""))?;
 
@@ -105,7 +103,12 @@ fn prepare_run_config(raw: Option<&str>) -> Result<String, Error> {
         .and_then(Value::as_object)
         .cloned()
         .unwrap_or_default();
-    env.extend(parse_env_vars(get_param(params, "environmentVariables").unwrap_or(""))?);
+    // Unlike scalar parameters, environmentVariables is a multiline KEY=VALUE
+    // document. Do not trim the whole string: trailing spaces in the final value
+    // are significant and must survive the UI -> launch-config round trip.
+    env.extend(parse_env_vars(
+        get_param_raw(params, "environmentVariables").unwrap_or("")
+    )?);
 
     // API 1.21 treats `javaDebug` as an instruction for the host to attach to a
     // loopback JDWP listener. Omitting `port` enables its listener-output flow:
@@ -152,6 +155,14 @@ fn get_param<'a>(params: Option<&'a Map<String, Value>>, key: &str) -> Option<&'
         .filter(|value| !value.is_empty())
 }
 
+/// Returns a non-empty string parameter without changing its contents.
+fn get_param_raw<'a>(params: Option<&'a Map<String, Value>>, key: &str) -> Option<&'a str> {
+    params
+        .and_then(|map| map.get(key))
+        .and_then(Value::as_str)
+        .filter(|value| !value.trim().is_empty())
+}
+
 fn push_unique(args: &mut Vec<String>, value: &str) {
     if !args.iter().any(|arg| arg == value) {
         args.push(value.to_owned());
@@ -164,9 +175,11 @@ fn parse_env_vars(input: &str) -> Result<Map<String, Value>, Error> {
     let mut env = Map::new();
 
     for (index, line) in input.lines().enumerate() {
-        let line = line.trim();
+        // Trim only for blank/comment detection. The value portion is opaque:
+        // whitespace after '=' (including trailing whitespace) belongs to VALUE.
+        let trimmed = line.trim();
 
-        if line.is_empty() || line.starts_with('#') {
+        if trimmed.is_empty() || trimmed.starts_with('#') {
             continue;
         }
 
@@ -302,6 +315,30 @@ mod tests {
         assert_eq!(env["JAVA_HOME"], "C:/Java/jdk");
         assert_eq!(env["TOKEN"], "abc=def");
         assert_eq!(env["EMPTY"], "");
+    }
+
+    #[test]
+    fn environment_parser_preserves_leading_and_trailing_value_whitespace() {
+        let env = parse_env_vars("  TOKEN=  keep these spaces  \nFINAL=trailing spaces  ").unwrap();
+
+        assert_eq!(env["TOKEN"], "  keep these spaces  ");
+        assert_eq!(env["FINAL"], "trailing spaces  ");
+    }
+
+    #[test]
+    fn raw_environment_parameter_preserves_final_line_whitespace() {
+        let snapshot = json!({
+            "projectRoot": "/workspace/project",
+            "params": {
+                "tasks": "build",
+                "environmentVariables": "TOKEN=value  "
+            }
+        });
+        let patch: Value = serde_json::from_str(
+            &prepare_run_config(Some(&snapshot.to_string())).unwrap()
+        ).unwrap();
+
+        assert_eq!(patch["env"]["TOKEN"], "value  ");
     }
 
     #[test]
