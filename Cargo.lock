@@ -96,7 +96,7 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
 name = "openidea-java-debug"
-version = "0.1.0"
+version = "1.0.1"
 dependencies = [
  "openidea-plugin",
  "serde_json",
@@ -105,7 +105,7 @@ dependencies = [
 [[package]]
 name = "openidea-plugin"
 version = "0.1.0"
-source = "git+https://github.com/l0ng-ai/openidea?tag=v0.1.58-nightly.20261204#419f4485da86f6290fe60ddc385e3cdc0f77f718"
+source = "git+https://github.com/l0ng-ai/openidea?tag=v0.1.58#df1af844087375e459b6cfb366c10e3e76ee990c"
 dependencies = [
  "serde",
  "serde_json",

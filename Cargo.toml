@@ -1,6 +1,6 @@
 [package]
 name = "openidea-java-debug"
-version = "0.1.0"
+version = "1.0.1"
 edition = "2024"
 publish = true
 
@@ -10,7 +10,7 @@ publish = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-openidea-plugin = { git = "https://github.com/l0ng-ai/openidea", tag = "v0.1.58-nightly.20261204" }
+openidea-plugin = { git = "https://github.com/l0ng-ai/openidea", tag = "v0.1.58" }
 serde_json = "1"
 
 [profile.release]
