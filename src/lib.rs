@@ -81,21 +81,9 @@ fn prepare_run_config(raw: Option<&str>) -> Result<String, Error> {
 
     let mut gradle_args = split_command_line(get_param(params, "gradleArgs").unwrap_or(""))?;
 
-    let is_debug = get_mode(&snapshot, params) == "debug"
-        || snapshot
-            .get("debugAdapter")
-            .and_then(Value::as_str)
-            .is_some_and(|adapter| adapter == "java-debug")
-        || snapshot
-            .get("env")
-            .and_then(Value::as_object)
-            .and_then(|env| env.get("JAVA_TOOL_OPTIONS"))
-            .and_then(Value::as_str)
-            .is_some_and(|options| options.contains("-agentlib:jdwp"))
-        || snapshot
-            .get("args")
-            .and_then(Value::as_array)
-            .is_some_and(|args| args.iter().any(|arg| arg.as_str() == Some("--debug-jvm")));
+    // The launch mode is authoritative. Existing environment variables or saved
+    // arguments must never turn an ordinary Run into a debugger attachment.
+    let is_debug = get_mode(&snapshot, params) == "debug";
 
     if is_debug {
         push_unique(&mut gradle_args, "--debug-jvm");
@@ -380,5 +368,25 @@ mod tests {
 
         assert!(!args.iter().any(|arg| arg == "--debug-jvm"));
         assert!(patch["javaDebug"].is_null());
+    }
+
+    #[test]
+    fn run_mode_does_not_become_debug_from_inherited_jdwp_options() {
+        let snapshot = json!({
+            "projectRoot": "/workspace/project",
+            "mode": "run",
+            "env": {
+                "JAVA_TOOL_OPTIONS": "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+            },
+            "params": { "tasks": "runClient25" }
+        });
+        let patch: Value =
+            serde_json::from_str(&prepare_run_config(Some(&snapshot.to_string())).unwrap()).unwrap();
+
+        assert!(patch["javaDebug"].is_null());
+        assert_eq!(
+            patch["env"]["JAVA_TOOL_OPTIONS"],
+            snapshot["env"]["JAVA_TOOL_OPTIONS"]
+        );
     }
 }
